@@ -282,7 +282,7 @@ select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid 
 <img class="il" data-logo alt="" style="width:84px;height:84px">
 <div class="col" id="a1" style="width:100%"><h1 style="font-size:32px">Sign up</h1><p class="it">Choose your country and enter your mobile number, so friends can find you by number.</p><div class="pn"><select id="cc"></select><input id="numA" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Mobile number"></div><button class="fab" id="numGo" style="margin:6px 0 0">Continue</button><p class="it am" id="am1"></p></div>
 <div class="col" id="a2" hidden style="width:100%"><h1 style="font-size:32px">Your name</h1><p class="it">Friends can find you by this name or by your number.</p><input id="nameA" maxlength="24" placeholder="Your name" autocomplete="name"><button class="fab" id="nameGo" style="margin:6px 0 0">Continue</button><p class="it am" id="am2"></p></div>
-<div class="col" id="a3" hidden style="width:100%"><h1 style="font-size:32px">Allow calls</h1><p class="it">Allow your microphone and camera now so voice and video calls just work.</p><button class="fab" id="allowBtn" style="margin:6px 0 0">Allow microphone and camera</button><button class="gh" id="skipPerm">Not now</button></div>
+<div class="col" id="a3" hidden style="width:100%"><h1 style="font-size:32px">Allow calls</h1><p class="it">Allow your microphone and camera now so voice and video calls just work.</p><button class="fab" id="allowBtn" style="margin:6px 0 0">Allow microphone and camera</button><p class="it am" id="am3"></p><button class="gh" id="skipPerm">Not now</button></div>
 </div></div>
 <div class="app" id="app">
   <aside class="side">
@@ -308,7 +308,7 @@ select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid 
     </div>
   </section>
   <div class="ov" id="ovAdd"><div class="card"><h3>Add contact</h3><p>Type your friend’s name or mobile number (with country code). They must have signed up and have Flash Chat open.</p><input id="aq" placeholder="Friend’s name or mobile number" autocomplete="off" autocapitalize="none"><button class="fab" id="findBtn" style="margin:0">Find friend</button><p id="fmsg" style="min-height:1.2em"></p><div class="pl" id="pl"></div><button class="gh" id="closeAdd">Close</button></div></div>
-<div class="ov" id="ovMe"><div class="card"><h3>Your profile</h3><p>Your name, status and color are what contacts see.</p><div id="mePrev" style="align-self:center"></div><input id="nameIn" maxlength="24" placeholder="Your name" autocomplete="off"><input id="numIn" type="tel" inputmode="tel" placeholder="Mobile number (with country code)" autocomplete="off"><input id="aboutIn" maxlength="60" placeholder="Status (e.g. Busy ⚡)"><div class="sw" id="sw"></div><button class="gh" id="notifBtn"></button><button class="gh" id="muteBtn"></button><button class="fab" id="saveMe" style="margin:0">Save</button><button class="gh" id="closeMe">Cancel</button></div></div>
+<div class="ov" id="ovMe"><div class="card"><h3>Your profile</h3><p>Your name, status and color are what contacts see.</p><div id="mePrev" style="align-self:center"></div><input id="nameIn" maxlength="24" placeholder="Your name" autocomplete="off"><input id="numIn" type="tel" inputmode="tel" placeholder="Mobile number (with country code)" autocomplete="off"><input id="aboutIn" maxlength="60" placeholder="Status (e.g. Busy ⚡)"><div class="sw" id="sw"></div><button class="gh" id="notifBtn"></button><button class="gh" id="muteBtn"></button><button class="fab" id="saveMe" style="margin:0">Save</button><button class="gh" id="logout" style="color:#e5484d">Log out and start fresh</button><button class="gh" id="closeMe">Cancel</button></div></div>
   <div class="call" id="call"><div class="cbg" id="cbg"></div><div id="aiav"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span></div><div class="cmid"><div class="cav"><i></i><i></i><i></i><div id="cavi" style="position:relative"></div></div><h2 id="cname"></h2><div id="cst"></div><div id="aist"></div></div><div id="aibar"><input id="aiin" placeholder="Or type to Flash AI…" autocomplete="off"><button id="aisend">➤</button></div><div class="cbtns"><button class="cb" id="cmute" title="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="cb" id="ccam" title="Camera"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="cb end" id="cend" title="End call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button><button class="cb ok" id="cacc" title="Answer"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button></div><video id="lvid" autoplay muted playsinline hidden></video><video id="ra" autoplay playsinline></video></div>
   <div class="toasts" id="toasts"></div>
 </div>
@@ -319,6 +319,8 @@ const $=s=>document.querySelector(s);
 const pvt=m=>m.aud?"🎤 Voice message":m.img?"📷 Photo":m.text;
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* one-time clean start for this version: clears data saved by older test versions */
+try{if(localStorage.getItem("fc-v")!=="3"){Object.keys(localStorage).filter(k=>/^fc-/.test(k)).forEach(k=>localStorage.removeItem(k));localStorage.setItem("fc-v","3")}}catch(e){}
 const san=s=>String(s).replace(/[^A-Za-z0-9_.~:@+-]/g,"_");
 const pairId=(a,b)=>[san(a),san(b)].sort().join("__");
 const ini=n=>(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
@@ -628,7 +630,7 @@ function wire(dc,pc){
   dc.onmessage=e=>onPeerMsg(dc,e.data);
   dc.onclose=()=>{const id=dc._pid;if(call&&call.id===id)endCall("Connection lost");if(id&&rtc[id]&&rtc[id].dc===dc){delete rtc[id];delete typingFrom[id];renderList();updateSub()}};
 }
-const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}]};
 
 
 /* ===== Sign-up, find-by-name/number (PeerJS free public signaling, no account) ===== */
@@ -637,13 +639,19 @@ const slug=n=>String(n||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,24);
 const fcMsg=t=>{const e=$("#fmsg");if(e)e.textContent=t||""};
 function fcPeer(id){return new Promise((ok,no)=>{
   let p;try{p=new Peer(id,{config:ICE})}catch(e){no("lib");return}
-  const to=setTimeout(()=>{try{p.destroy()}catch(e){}no("timeout")},15000);
+  const to=setTimeout(()=>{try{p.destroy()}catch(e){}no("timeout")},25000);
   p.on("open",()=>{clearTimeout(to);ok(p)});
   p.on("error",e=>{clearTimeout(to);no(e&&e.type||"error")});
 })}
 async function fcPeerRetry(id){
-  for(let i=0;i<3;i++){try{return await fcPeer(id)}catch(e){if(e!=="unavailable-id"||i===2)throw e;await new Promise(r=>setTimeout(r,2500))}}
-}
+  let last;
+  for(let i=0;i<8;i++){
+    try{return await fcPeer(id)}
+    catch(e){last=e;if(e==="lib")throw e;const taken=e==="unavailable-id";if(!taken&&i>=2)throw e;await new Promise(r=>setTimeout(r,taken?4000:3000))}}
+  throw last}
+function fcLib(){
+  const U=["https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js","https://fastly.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js","https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"];
+  return(async()=>{for(const u of U){if(window.Peer)return true;await new Promise(r=>{const sc=document.createElement("script");sc.src=u;sc.onload=sc.onerror=r;document.head.append(sc);setTimeout(r,12000)})}return!!window.Peer})()}
 function fcConn(c){
   c.on("open",()=>{const dc=c.dataChannel,pc=c.peerConnection;if(!dc||!pc)return;dc._find=c._find;wire(dc,pc);dsend(dc,{t:"hello",p:myProf()})});
 }
@@ -653,6 +661,7 @@ function fcHook(p){
   p.on("error",e=>{if(e&&e.type==="peer-unavailable"&&FC.finding){FC.finding=false;fcMsg("Couldn’t find that person. Check the spelling, and make sure they have signed up and have Flash Chat open.")}});
 }
 async function fcRegister(name,num){
+  if(!window.Peer&&!(await fcLib()))return"Couldn’t load the connection service. Check your internet and reload.";
   const s=slug(name);
   if(s.length<3)return"Use at least 3 letters or numbers in your name (a–z, 0–9).";
   let ids;
@@ -666,7 +675,7 @@ async function fcRegister(name,num){
     try{const p=await fcPeerRetry(ids[k]);fcHook(p);got.push(p);FC.ids.push(ids[k])}
     catch(e){
       if(k===0){got.forEach(p=>{try{p.destroy()}catch(x){}});FC.ids=[];
-        return e==="unavailable-id"?(MODE2?"That number is already signed up.":"That name is already taken. Try another."):e==="lib"?"Couldn’t load the connection service. Check your internet and reload.":"Couldn’t reach the connection service. Check your internet and try again."}
+        return e==="unavailable-id"?(MODE2?"That number is already signed up.":"That name is already taken. Try another."):e==="lib"?"Couldn’t load the connection service. Check your internet and reload.":"Couldn’t reach the connection service. Check your internet and try again. (code: "+e+")"}
       /* name id taken in number mode: number still works */
     }
   }
@@ -695,15 +704,23 @@ function fcTarget(q){
 function fcFind(){
   const q=$("#aq").value,id=fcTarget(q);
   if(!id){fcMsg(MODE2?"Type your friend’s name or number.":"Type your friend’s name.");return}
-  if(!FC.peers.length){fcMsg("Sign up first.");return}
+  if(!FC.peers.length){
+    fcMsg("Connecting your account…");
+    fcRegister(me.name||LS.g("fc-name"),(J("fc-prof",null)||{}).num||LS.g("fc-num")).then(r=>{if(r===true&&FC.peers.length){fcReconnect();fcFind()}else fcMsg(r===true?"Couldn’t connect. Check your internet and try again.":r)});
+    return}
   if(FC.ids.includes(id)){fcMsg("That’s you!");return}
   FC.found={};renderPeople();FC.finding=true;fcMsg("Looking for “"+q.trim()+"”…");
   const c=fcConnect(id);if(!c)return;c._find=1;
   c.on("open",()=>{FC.finding=false;fcMsg("Found ✓")});
   setTimeout(()=>{if(FC.finding){FC.finding=false;fcMsg("Couldn’t reach them. They need to be signed up and have Flash Chat open.")}},13000);
 }
-function fcStart(pr){
-  fcRegister(pr.name,pr.num||LS.g("fc-num")).then(r=>{if(r!==true)note(r);else{fcReconnect();setInterval(fcReconnect,20000)}});
+function fcStart(pr,n){
+  n=n||0;
+  fcRegister(pr.name,pr.num||LS.g("fc-num")).then(r=>{
+    if(r===true){fcMsg("You’re online ✓ Friends can find you by your name or number.");fcReconnect();if(!fcStart.t)fcStart.t=setInterval(fcReconnect,20000);return}
+    if(/already signed up/.test(r)||n>=6){note(r);return}
+    if(n===0)note("Connecting to the chat service… retrying automatically.");
+    setTimeout(()=>fcStart(pr,n+1),8000)})
 }
 $("#findBtn").onclick=fcFind;
 $("#aq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fcFind()}});
@@ -796,11 +813,11 @@ $("#cmute").onclick=e=>{if(!call)return;call.muted=!call.muted;if(call.ai){call.
 const CTRY="IN:India:91,US:United States:1,GB:United Kingdom:44,CA:Canada:1,AU:Australia:61,AE:United Arab Emirates:971,SA:Saudi Arabia:966,PK:Pakistan:92,BD:Bangladesh:880,LK:Sri Lanka:94,NP:Nepal:977,BT:Bhutan:975,MV:Maldives:960,AF:Afghanistan:93,ID:Indonesia:62,MY:Malaysia:60,SG:Singapore:65,TH:Thailand:66,PH:Philippines:63,VN:Vietnam:84,CN:China:86,JP:Japan:81,KR:South Korea:82,HK:Hong Kong:852,TW:Taiwan:886,DE:Germany:49,FR:France:33,IT:Italy:39,ES:Spain:34,PT:Portugal:351,NL:Netherlands:31,BE:Belgium:32,CH:Switzerland:41,AT:Austria:43,SE:Sweden:46,NO:Norway:47,DK:Denmark:45,FI:Finland:358,IE:Ireland:353,PL:Poland:48,RU:Russia:7,UA:Ukraine:380,TR:Turkey:90,GR:Greece:30,IL:Israel:972,QA:Qatar:974,KW:Kuwait:965,OM:Oman:968,BH:Bahrain:973,IR:Iran:98,IQ:Iraq:964,EG:Egypt:20,NG:Nigeria:234,GH:Ghana:233,KE:Kenya:254,ZA:South Africa:27,ET:Ethiopia:251,TZ:Tanzania:255,UG:Uganda:256,MA:Morocco:212,DZ:Algeria:213,BR:Brazil:55,MX:Mexico:52,AR:Argentina:54,CO:Colombia:57,CL:Chile:56,PE:Peru:51,NZ:New Zealand:64".split(",").map(x=>x.split(":")).sort((a,b)=>a[1].localeCompare(b[1]));
 (()=>{const sel=$("#cc"),rg=((navigator.language||"").split("-")[1]||"").toUpperCase();let def="IN";
   for(const[iso,nm,dc]of CTRY){const o=E("option","",String.fromCodePoint(...[...iso].map(ch=>127397+ch.charCodeAt(0)))+" "+nm+" +"+dc);o.value=dc;o.dataset.iso=iso;if(iso===def)o.selected=true;sel.append(o)}})();
-let authDone=!!LS.g("fc-num"),authCbs=[];
+let authDone=LS.g("fc-done")==="1",authCbs=[];
 const whenAuthed=f=>authDone?f():authCbs.push(f);
 const aStep=n=>["a1","a2","a3"].forEach((x,i)=>$("#"+x).hidden=i+1!==n);
 function authShow(){if(authDone)return;$("#auth").style.display="flex";aStep(1);setTimeout(()=>$("#numA").focus(),300)}
-function authFinish(){authDone=true;const a=$("#auth");a.classList.add("out");setTimeout(()=>a.remove(),500);authCbs.splice(0).forEach(f=>f())}
+function authFinish(){authDone=true;LS.s("fc-done","1");const a=$("#auth");a.classList.add("out");setTimeout(()=>a.remove(),500);authCbs.splice(0).forEach(f=>f())}
 function numGo(){
   const cc=$("#cc").value,nat=$("#numA").value.replace(/\D/g,"").replace(/^0+/,"");
   if(nat.length<5||(cc+nat).length>15){$("#am1").textContent="Enter a valid mobile number for the selected country (without the country code).";return}
@@ -808,13 +825,28 @@ function numGo(){
 function nameGo(){
   const n=$("#nameA").value.trim().slice(0,24);
   if(slug(n).length<3){$("#am2").textContent="Use at least 3 letters or numbers in your name.";return}
-  LS.s("fc-name",n);if(navigator.mediaDevices&&!LS.g("fc-perm"))aStep(3);else authFinish()}
+  LS.s("fc-name",n);try{localStorage.removeItem("fc-prof")}catch(e){}aStep(3);permInit()}
 $("#numGo").onclick=numGo;$("#numA").addEventListener("keydown",e=>{if(e.key==="Enter")numGo()});
 $("#nameGo").onclick=nameGo;$("#nameA").addEventListener("keydown",e=>{if(e.key==="Enter")nameGo()});
+function permInit(){if(!navigator.mediaDevices){$("#am3").textContent="This page isn’t on a secure https link, so the browser can’t ask for the microphone and camera. Open the https link of this app to use calls.";$("#allowBtn").textContent="Continue";$("#skipPerm").style.display="none"}}
 $("#allowBtn").onclick=async()=>{
-  for(const c of[{audio:true,video:true},{audio:true}]){try{const s=await navigator.mediaDevices.getUserMedia(c);s.getTracks().forEach(t=>t.stop());break}catch(e){}}
-  LS.s("fc-perm","1");authFinish()};
-$("#skipPerm").onclick=authFinish;
+  const b=$("#allowBtn");
+  if(!navigator.mediaDevices||b.dataset.done){LS.s("fc-perm","1");authFinish();return}
+  let ok=0;for(const c of[{audio:true,video:true},{audio:true}]){try{const s=await navigator.mediaDevices.getUserMedia(c);s.getTracks().forEach(t=>t.stop());ok=1;break}catch(e){}}
+  if(ok){LS.s("fc-perm","1");authFinish();return}
+  $("#am3").textContent="Blocked. Tap the lock icon next to the address bar, choose Permissions, allow Microphone and Camera, then reload. You can continue for now.";
+  b.textContent="Continue";b.dataset.done=1};
+$("#skipPerm").onclick=()=>{LS.s("fc-perm","1");authFinish()};
+
+addEventListener("pagehide",()=>FC.peers.forEach(p=>{try{p.destroy()}catch(e){}}));
+$("#logout").onclick=()=>{if(!confirm("Log out and clear all chats and contacts on this device?"))return;FC.peers.forEach(p=>{try{p.destroy()}catch(e){}});try{Object.keys(localStorage).filter(k=>/^fc-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+
+/* ===== Offline support ===== */
+addEventListener("offline",()=>note("You’re offline. Your chats are saved, and messages to friends send when you’re back online."));
+addEventListener("online",()=>{
+  note("Back online ⚡");
+  const again=()=>{const pr=J("fc-prof",null);if(pr&&pr.name&&!FC.peers.length)fcStart(pr);FC.peers.forEach(p=>{try{p.disconnected&&p.reconnect()}catch(e){}});fcReconnect()};
+  if(window.Peer)again();else{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";sc.onload=again;document.head.append(sc)}});
 
 /* ===== Flash AI: brain + voice call (speech-to-text in, text-to-speech out) ===== */
 const AIJ=["Why did the message cross the network? To get to the other inbox!","I told my phone a joke, but the screen didn’t crack up.","Why was the computer cold? It left its Windows open."];
