@@ -318,38 +318,6 @@ select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid 
 const sb = supabase.createClient("https://rncdlbwgjetlqnaiplqv.supabase.co", "sb_publishable_9JRqrikfZumN3hPkpnrV4Q_GarnUY9Z");
 let me = JSON.parse(localStorage.getItem("fc_me") || "null");
 
-// Sign up (+91 default is added by your country picker)
-async function signUp(name, phone) {
-  const { data, error } = await sb.from("profiles")
-    .upsert({ name, phone }, { onConflict: "phone" })
-    .select().single();
-  if (error) return alert(error.message);
-  me = data;
-  localStorage.setItem("fc_me", JSON.stringify(me));
-}
-
-// Find friend by number or name
-async function findFriend(text) {
-  const q = text.trim();
-  const { data } = await sb.from("profiles").select("*")
-    .or(phone.eq.${q},name.ilike.%${q}%)
-    .neq("id", me.id).limit(10);
-  return data || [];
-}
-
-// Send message
-async function sendMsg(friendId, body) {
-  await sb.from("messages")
-    .insert({ sender_id: me.id, receiver_id: friendId, body });
-}
-
-// Receive messages live
-sb.channel("inbox")
-  .on("postgres_changes",
-    { event: "INSERT", schema: "public", table: "messages",
-      filter: receiver_id=eq.${me.id} },
-    p => console.log("New message:", p.new))
-  .subscribe();
 const MODE2=true;
 const $=s=>document.querySelector(s);
 const pvt=m=>m.aud?"🎤 Voice message":m.img?"📷 Photo":m.text;
