@@ -605,6 +605,9 @@ function renderPeople(){
   for(const[i,p]of list){
     const r=E("div","row");const mid=E("div","mid");mid.append(E("div","nm",p.name));const sub=[p.num?"+"+p.num:"",p.about].filter(Boolean).join(" · ");if(sub)mid.append(E("div","pv",sub));r.append(avatar({id:i,name:p.name},40),mid);
     const b=E("button","add","Add");b.onclick=async()=>{
+      const phone=String(p.num||"").replace(/\D/g,"");
+      const old=phone?[...new Set([...own.ids,...own.hidden])].filter(x=>!isCloudUserId(x)&&String((profs[x]||{}).num||"").replace(/\D/g,"")===phone):[];
+      if(old.length===1){own.ids=own.ids.filter(x=>x!==old[0]);own.hidden=own.hidden.filter(x=>x!==old[0]);delete profs[old[0]];saveProfs();if(active===old[0])active=i}
       own.hidden=own.hidden.filter(x=>x!==i);if(!own.ids.includes(i))own.ids.push(i);
       await saveOwn();ensureLink(i);sync();renderPeople();renderList();openChat(i);$("#ovAdd").classList.remove("show")};
     r.append(b);pl.append(r);
@@ -670,6 +673,7 @@ function sync(){
 /* ===== Supabase-backed messaging with local storage and PeerJS fallback ===== */
 const note=(t)=>{const n=E("div","toast",t);$("#toasts").append(n);setTimeout(()=>n.remove(),4500)};
 const cloudReady=()=>SUPABASE_URL.indexOf("YOUR-PROJECT")<0&&SUPABASE_ANON_KEY!=="YOUR_SUPABASE_ANON_KEY";
+const isCloudUserId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(id||""));
 async function cloudStart(){
   if(!cloudReady())return false;
   if(!window.supabase)throw new Error("Supabase client library did not load");
@@ -695,14 +699,23 @@ function cloudMessage(row){
   notify(row.sender_id,m);if(active===row.sender_id){if(document.hasFocus())markRead();renderMsgs()}renderList();
 }
 async function cloudSendMessage(id,m){
+  if(!isCloudUserId(id)){
+    if(rtcOpen(id)){deliver(id,m);return}
+    note("This is a pre-Supabase contact. Both devices must use Supabase, then find and add each other again by name or phone number.");
+    return;
+  }
   try{
     const payload={id:m.id,text:m.text||"",img:m.img,aud:m.aud,dur:m.dur,ts:m.ts,profile:{id:me.id,name:me.name,about:(profs[me.id]||{}).about||"",hue:(profs[me.id]||{}).hue,pid:FC.pid}};
     const {error}=await cloudDb.from("messages").insert({sender_id:me.id,recipient_id:id,payload});
     if(error)throw error;
-  }catch(e){note("Message saved on this device but couldn’t be sent. Check the Supabase setup and try again.")}
+  }catch(e){
+    console.error("Supabase message send failed",e);
+    const details=[e&&e.code,e&&e.message].filter(Boolean).join(": ").slice(0,160);
+    note("Supabase send failed"+(details?": "+details:"")+". Check your setup and try again.");
+  }
 }
 async function cloudLoadChat(id){
-  if(!cloudDb)return;
+  if(!cloudDb||!isCloudUserId(id))return;
   const [sent,received]=await Promise.all([
     cloudDb.from("messages").select("sender_id,recipient_id,payload").eq("sender_id",me.id).eq("recipient_id",id).order("created_at",{ascending:false}).limit(150),
     cloudDb.from("messages").select("sender_id,recipient_id,payload").eq("sender_id",id).eq("recipient_id",me.id).order("created_at",{ascending:false}).limit(150)
