@@ -1,6 +1,6 @@
 const MODE2=true;
 const SUPABASE_URL="https://rncdlbwgjetlqnaiplqv.supabase.co",SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuY2RsYndnamV0bHFuYWlwbHF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjcwNzUsImV4cCI6MjExMjA0MzA3NX0.756VRQnudRG_FiWAv1yHd2yCa1cNth_3cb2ElJpmvms";
-let cloudDb=null,cloudUserId=null,cloudMessagesSub=null;
+let cloudDb=null,cloudUserId=null,cloudMessagesSub=null,cloudRealtimeReady=false;
 const $=s=>document.querySelector(s);
 const pvt=m=>m.aud?"🎤 Voice message":m.img?"📷 Photo":m.text;
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -106,7 +106,7 @@ function notify(id,m){
   if(!focused){sysNote(nameOf(id)+" · Flash Chat",{body:pvt(m),tag:cid(id),renotify:true,vibrate:[200,100,200],data:{open:id}})}
 }
 addEventListener("focus",()=>{markRead();renderList()});
-const rtc={},typingFrom={};
+const rtc={},callLinks={},typingFrom={},seenCloudSignals=new Set();
 const rtcOpen=id=>!!(rtc[id]&&rtc[id].dc.readyState==="open");
 const isOn=id=>id==="bot"||(local?rtcOpen(id):peerList.some(p=>!p.isMe&&p.presence.uid===id));
 const isTyping=id=>id!=="bot"&&(local?!!typingFrom[id]:false)||id!=="bot"&&!local&&peerList.some(p=>!p.isMe&&p.presence.uid===id&&p.presence.typing===san(me.id));
@@ -367,6 +367,14 @@ async function cloudSaveProfile(profile){
 function cloudMessage(row){
   if(!row||row.recipient_id!==me.id||!row.sender_id||!row.payload)return;
   const p=row.payload;if(!p.id)return;
+  if(p.kind==="signal"){
+    const ts=+p.ts||0,key=String(row.id||p.id);
+    if(Date.now()-ts>(p.t==="ring"?45000:300000)||ts>Date.now()+30000||seenCloudSignals.has(key))return;
+    seenCloudSignals.add(key);if(seenCloudSignals.size>500)seenCloudSignals.delete(seenCloudSignals.values().next().value);
+    if(!callLinks[row.sender_id]&&p.t==="ring")callLinks[row.sender_id]=cloudCallLink(row.sender_id);
+    if(callLinks[row.sender_id]||rtc[row.sender_id])callMsg(row.sender_id,p);
+    return;
+  }
   const list=msgs(row.sender_id);if(list.some(m=>m.id===p.id))return;
   const m={id:String(p.id).slice(0,40),from:row.sender_id,ts:Math.min(+p.ts||Date.now(),Date.now()),text:String(p.text||"").slice(0,2000)};
   if(p.img&&typeof p.img==="string"&&p.img.startsWith("data:image/")&&p.img.length<200000)m.img=p.img;
@@ -392,6 +400,24 @@ async function cloudSendMessage(id,m){
     note("Supabase send failed"+(details?": "+details:"")+". Check your setup and try again.");
   }
 }
+function cloudCallLink(id){
+  return{dc:{readyState:"open",send(raw){
+    let message;try{message=JSON.parse(raw)}catch(e){note("Couldn’t prepare call signaling.");return}
+    cloudSendSignal(id,message);
+  }}};
+}
+async function cloudSendSignal(id,message){
+  if(!cloudDb||!cloudRealtimeReady){note("Supabase call connection isn’t ready. Try again in a moment.");return}
+  try{
+    const payload=Object.assign({},message,{id:rid(),kind:"signal",ts:Date.now()});
+    const {error}=await cloudDb.from("messages").insert({sender_id:me.id,recipient_id:id,payload});
+    if(error)throw error;
+  }catch(e){
+    console.error("Supabase call signaling failed",e);
+    const details=[e&&e.code,e&&e.message].filter(Boolean).join(": ").slice(0,160);
+    note("Supabase call signaling failed"+(details?": "+details:"")+". Check setup.sql and try again.");
+  }
+}
 async function cloudLoadChat(id){
   if(!cloudDb||!isCloudUserId(id))return;
   const [sent,received]=await Promise.all([
@@ -401,7 +427,7 @@ async function cloudLoadChat(id){
   if(sent.error||received.error){note("Couldn’t load chat history from Supabase.");return}
   const merged=new Map(msgs(id).map(m=>[m.id,m]));
   for(const row of [...(sent.data||[]),...(received.data||[])]){
-    const p=row.payload||{};if(!p.id)continue;
+    const p=row.payload||{};if(!p.id||p.kind==="signal")continue;
     const m={id:String(p.id),from:row.sender_id,text:String(p.text||""),ts:+p.ts||Date.now()};
     if(p.img)m.img=p.img;if(p.aud){m.aud=p.aud;m.dur=p.dur}
     merged.set(m.id,m);
@@ -413,7 +439,7 @@ function cloudWatch(){
   if(!cloudDb||cloudMessagesSub)return;
   cloudMessagesSub=cloudDb.channel("flash-chat-messages-"+me.id)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"recipient_id=eq."+me.id},e=>cloudMessage(e.new))
-    .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")note("Supabase message connection interrupted. Check your internet connection.")});
+    .subscribe(status=>{cloudRealtimeReady=status==="SUBSCRIBED";if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")note("Supabase message connection interrupted. Check your internet connection.")});
 }
 async function cloudFind(q){
   try{
@@ -583,6 +609,7 @@ function meter(st,k){try{const c=AC(),a=c.createAnalyser();a.fftSize=256;c.creat
 function connected(){if(!call||call.t0)return;call.t0=Date.now();clearTimeout(call.to);ringTone(0);callUI("act","0:00");call.iv=setInterval(()=>{if(call)$("#cst").textContent=fmt(Math.floor((Date.now()-call.t0)/1000))},500)}
 function endCall(txt,miss){
   if(!call)return;const c=call;call=null;clearInterval(c.iv);clearTimeout(c.to);ringTone(0);
+  delete callLinks[c.id];
   try{c.st&&c.st.getTracks().forEach(t=>t.stop())}catch(e){}
   try{if(c.cp){c.cp.getTransceivers().forEach(t=>{try{t.stop()}catch(e){}});c.cp.close()}}catch(e){}
   ra.srcObject=null;setLocal(null);try{speechSynthesis.cancel()}catch(e){}
@@ -610,19 +637,21 @@ function ensureRecv(pc,st,video){
 async function startCall(id,v){
   if(call)return;
   if(id==="bot"){startAiCall(v);return}
-  
-  if(!rtcOpen(id)){
+  const useCloud=!rtcOpen(id)&&cloudDb&&isCloudUserId(id);
+  if(!rtcOpen(id)&&!useCloud){
     if(local&&PUSH_ON()&&!window._pw){window._pw=1;pushTo(id,"call");try{fcReconnect()}catch(e){}note("Calling "+nameOf(id)+"… they’ll get a ringing alert. Keep this screen open.");let tk=0;const t0=Date.now(),iv=setInterval(()=>{if(++tk%5===0)try{fcReconnect()}catch(e){}if(rtcOpen(id)){clearInterval(iv);window._pw=0;startCall(id,v)}else if(Date.now()-t0>60000){clearInterval(iv);window._pw=0;note("No answer")}},1000);return}
     note(local?"They’re offline right now. Connect first: Add contact → Connect a friend.":"Voice calls need a direct connection — use Add contact → Connect a friend.");return}
+  if(useCloud&&!cloudRealtimeReady){note("Supabase call connection isn’t ready. Try again in a moment.");return}
   const gm=await getMedia(v),st=gm.st;if(gm.msg)note(gm.msg);
-  if(call||!rtcOpen(id)){st.getTracks().forEach(t=>t.stop());return}
-  begin(id,"out",v);call.st=st;setLocal(st);callUI("act ring","Ringing…");ringTone(1,1);meter(st,"--lv");dsend(rtc[id].dc,{t:"ring",v:v?1:0});
-  call.to=setTimeout(()=>{if(call&&!call.t0){dsend(rtc[id].dc,{t:"end"});endCall("No answer")}},40000)
+  if(call||(!useCloud&&!rtcOpen(id))){st.getTracks().forEach(t=>t.stop());return}
+  const r=useCloud?(callLinks[id]=cloudCallLink(id)):rtc[id];
+  begin(id,"out",v);call.st=st;setLocal(st);callUI("act ring","Ringing…");ringTone(1,1);meter(st,"--lv");dsend(r.dc,{t:"ring",v:v?1:0});
+  call.to=setTimeout(()=>{if(call&&!call.t0){dsend(r.dc,{t:"end"});endCall("No answer")}},40000)
 }
 function onTrack(e){const st=e.streams[0]||new MediaStream([e.track]);if(ra.srcObject!==st){ra.srcObject=st;if(call)meter(st,"--rv")}ra.play&&ra.play().catch(()=>{});if(call){if(e.track.kind==="video"){call.video=true;call.live=1}connected();callUI("act",$("#cst").textContent)}}
 function callMsg(id,o){
   const T=o.t;if(!["ring","accept","decline","busy","end","sdp","ice"].includes(T))return false;
-  const r=rtc[id];if(!r)return true;
+  const r=callLinks[id]||rtc[id];if(!r)return true;
   if(T==="ring"){
     if(call){dsend(r.dc,{t:"busy"});return true}
     begin(id,"in",o.v);callUI("in ring",o.v?"Incoming video call":"Incoming voice call");ringTone(1);beep();
@@ -642,9 +671,9 @@ $("#ccam").onclick=e=>{if(!call||!call.st)return;const b=e.currentTarget.classLi
 $("#cacc").onclick=async()=>{
   if(!call||call.role!=="in")return;const c=call;ringTone(0);clearTimeout(c.to);const gm=await getMedia(c.video),st=gm.st;if(gm.msg)note(gm.msg);
   if(call!==c){st.getTracks().forEach(t=>t.stop());return}
-  c.st=st;setLocal(st);meter(st,"--lv");callUI("act","Connecting…");dsend(rtc[c.id].dc,{t:"accept"})
+  c.st=st;setLocal(st);meter(st,"--lv");callUI("act","Connecting…");const r=callLinks[c.id]||rtc[c.id];if(r)dsend(r.dc,{t:"accept"})
 };
-$("#cend").onclick=()=>{if(!call)return;const c=call,r=rtc[c.id];if(c.id!=="bot"&&r)dsend(r.dc,{t:!c.t0&&c.role==="in"?"decline":"end"});endCall(c.t0?"":c.role==="in"?"Declined call":"Call cancelled")};
+$("#cend").onclick=()=>{if(!call)return;const c=call,r=callLinks[c.id]||rtc[c.id];if(c.id!=="bot"&&r)dsend(r.dc,{t:!c.t0&&c.role==="in"?"decline":"end"});endCall(c.t0?"":c.role==="in"?"Declined call":"Call cancelled")};
 $("#cmute").onclick=e=>{if(!call)return;call.muted=!call.muted;if(call.ai){call.stopped=call.muted;if(call.muted){try{call.rec&&call.rec.abort()}catch(x){}aiSt("Muted")}else aiListenOnce(call)}e.currentTarget.classList.toggle("on",call.muted);call.st&&call.st.getAudioTracks().forEach(t=>t.enabled=!call.muted)};
 
 /* ===== Sign-up: country + mobile number, then name ===== */
