@@ -14,6 +14,10 @@ const links = [...html.matchAll(/<(?:link)[^>]*href="([^"]+)"/g)]
   .map((m) => m[1])
   .filter((u) => !u.startsWith("data:") && !u.startsWith("http"));
 console.log("local links", links);
-const start = html.indexOf("<script>\n");
+const start = html.indexOf("<script>");
 const end = html.lastIndexOf("</script>");
-fs.writeFileSync("_app.js", html.slice(start + 8, end));
+const contentStart = start < 0 ? -1 : html.indexOf("\n", start) + 1;
+if (contentStart <= start || end < contentStart) {
+  throw new Error("Could not locate the inline app script");
+}
+fs.writeFileSync("_app.js", html.slice(contentStart, end));
