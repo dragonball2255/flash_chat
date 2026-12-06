@@ -317,9 +317,12 @@ select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid 
   <div class="call" id="call"><div class="cbg" id="cbg"></div><div id="aiav"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span></div><div class="cmid"><div class="cav"><i></i><i></i><i></i><div id="cavi" style="position:relative"></div></div><h2 id="cname"></h2><div id="cst"></div><div id="aist"></div></div><div id="aibar"><input id="aiin" placeholder="Or type to Flash AI…" autocomplete="off"><button id="aisend">➤</button></div><div class="cbtns"><button class="cb" id="cmute" title="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="cb" id="ccam" title="Camera"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="cb end" id="cend" title="End call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button><button class="cb ok" id="cacc" title="Answer"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button></div><video id="lvid" autoplay muted playsinline hidden></video><video id="ra" autoplay playsinline></video></div>
   <div class="toasts" id="toasts"></div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const MODE2=true;
+const SUPABASE_URL="https://rncdlbwgjetlqnaiplqv.supabase.co",SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuY2RsYndnamV0bHFuYWlwbHF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjcwNzUsImV4cCI6MjExMjA0MzA3NX0.756VRQnudRG_FiWAv1yHd2yCa1cNth_3cb2ElJpmvms";
+let cloudDb=null,cloudUserId=null,cloudMessagesSub=null;
 const $=s=>document.querySelector(s);
 const pvt=m=>m.aud?"🎤 Voice message":m.img?"📷 Photo":m.text;
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -506,6 +509,7 @@ function openChat(id){
   updateSub();
   $("#rm").style.display=id==="bot"?"none":"";$("#rm").textContent="Remove";
   markRead();renderMsgs(true);renderList();
+  if(cloudDb&&id!=="bot")cloudLoadChat(id).catch(()=>note("Couldn’t load chat history from Supabase."));
   if(matchMedia("(min-width:761px)").matches)$("#inp").focus();
 }
 $("#back").onclick=()=>{$("#app").classList.remove("chatopen");active=null;$("#app").classList.remove("has");renderList()};
@@ -516,7 +520,7 @@ function botReply(t){const l=t.toLowerCase();for(const[r,a]of botReplies)if(r.te
 
 
 function ensureLink(id){
-  if(!online||linkedSet.has(id))return;linkedSet.add(id);
+  if(!online||cloudDb||linkedSet.has(id))return;linkedSet.add(id);
   db.doc("links/"+san(id)+"/with/"+san(me.id)).set({ts:Date.now()}).catch(()=>linkedSet.delete(id));
 }
 async function send(){
@@ -639,14 +643,21 @@ $("#muteBtn").onclick=()=>{LS.s("fc-mute",LS.g("fc-mute")==="1"?"0":"1");setBtns
 $("#me").onclick=()=>(online||local)?showMe():0;
 $("#saveMe").onclick=async()=>{
   const n=$("#nameIn").value.trim().slice(0,24);if(!n)return;
-  const reg=await fcRegister(n,($("#numIn")||{}).value);if(reg!==true){note(reg);return}me.name=n;const pd={name:n,about:$("#aboutIn").value.trim().slice(0,60),ts:Date.now()};if(hue!==null)pd.hue=hue;pd.pid=FC.pid;pd.num=FC.num||"";if(FC.num)LS.s("fc-num",FC.num);
-  if(local){LS.s("fc-prof",JSON.stringify(Object.assign({id:me.id},pd)));pd.id=me.id;for(const k in rtc)try{rtc[k].dc.send(JSON.stringify({t:"hello",p:myProf(pd)}))}catch(e){}}
-  else try{await db.doc("profiles/"+san(me.id)).set(pd)}catch(e){}
+  const reg=cloudDb?true:await fcRegister(n,($("#numIn")||{}).value);if(reg!==true){note(reg);return}
+  me.name=n;const pd={id:me.id,name:n,about:$("#aboutIn").value.trim().slice(0,60),ts:Date.now()};
+  if(hue!==null)pd.hue=hue;pd.pid=FC.pid;pd.num=FC.num||String(($("#numIn")||{}).value||LS.g("fc-num")||"").replace(/\D/g,"");
+  if(cloudDb&&(pd.num.length<6||pd.num.length>15)){note("Enter a valid mobile number (6 to 15 digits).");return}
+  if(pd.num)LS.s("fc-num",pd.num);
+  if(local){LS.s("fc-prof",JSON.stringify(pd));for(const k in rtc)try{rtc[k].dc.send(JSON.stringify({t:"hello",p:myProf(pd)}))}catch(e){}}
+  if(cloudDb)try{await cloudSaveProfile(pd)}catch(e){note("Couldn’t save your profile to Supabase. Check setup.sql and try again.");return}
+  else if(!local)try{await db.doc("profiles/"+san(me.id)).set(pd)}catch(e){}
+  if(cloudDb)fcStart(pd);
   $("#ovMe").classList.remove("show");profs[san(me.id)]=pd;$("#me").replaceChildren(avatar({id:san(me.id),name:n},30));renderList();
 };
 $("#nameIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("#saveMe").click()});
 
 function sync(){
+  if(cloudDb)return;
   const want=new Set(contacts());
   for(const id of want){const c=cid(id);if(subs[c])continue;
     subs[c]=db.collection("chats/"+c+"/m").orderBy("ts","desc").limit(40).onSnapshot(s=>{
@@ -656,18 +667,82 @@ function sync(){
   for(const c of Object.keys(subs)){if(![...want].some(i=>cid(i)===c)){subs[c]();delete subs[c]}}
 }
 
-/* ===== Standalone mode (no sign-in): local storage + peer-to-peer WebRTC ===== */
+/* ===== Supabase-backed messaging with local storage and PeerJS fallback ===== */
 const note=(t)=>{const n=E("div","toast",t);$("#toasts").append(n);setTimeout(()=>n.remove(),4500)};
+const cloudReady=()=>SUPABASE_URL.indexOf("YOUR-PROJECT")<0&&SUPABASE_ANON_KEY!=="YOUR_SUPABASE_ANON_KEY";
+async function cloudStart(){
+  if(!cloudReady())return false;
+  if(!window.supabase)throw new Error("Supabase client library did not load");
+  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  let {data,error}=await client.auth.getSession();if(error)throw error;
+  if(!data.session){({data,error}=await client.auth.signInAnonymously());if(error)throw error}
+  cloudDb=client;cloudUserId=(data.session&&data.session.user||data.user).id;online=true;return true;
+}
+async function cloudSaveProfile(profile){
+  const row={user_id:me.id,name:profile.name,phone:String(profile.num||"").replace(/\D/g,""),about:profile.about||"",hue:typeof profile.hue==="number"?profile.hue:null,peer_id:profile.pid||""};
+  const {error}=await cloudDb.from("profiles").upsert(row,{onConflict:"user_id"});if(error)throw error;
+}
+function cloudMessage(row){
+  if(!row||row.recipient_id!==me.id||!row.sender_id||!row.payload)return;
+  const p=row.payload;if(!p.id)return;
+  const list=msgs(row.sender_id);if(list.some(m=>m.id===p.id))return;
+  const m={id:String(p.id).slice(0,40),from:row.sender_id,ts:Math.min(+p.ts||Date.now(),Date.now()),text:String(p.text||"").slice(0,2000)};
+  if(p.img&&typeof p.img==="string"&&p.img.startsWith("data:image/")&&p.img.length<200000)m.img=p.img;
+  if(p.aud&&typeof p.aud==="string"&&/^data:audio\//.test(p.aud)&&p.aud.length<200000){m.aud=p.aud;m.dur=Math.min(+p.dur||0,60)}
+  const c=cid(row.sender_id);list.push(m);list.sort((a,b)=>a.ts-b.ts);saveChat(c);
+  const pr=p.profile;if(pr&&pr.id===row.sender_id){profs[row.sender_id]=Object.assign({},profs[row.sender_id]||{},pr);saveProfs()}
+  if(!own.ids.includes(row.sender_id)){own.ids.push(row.sender_id);saveOwn()}
+  notify(row.sender_id,m);if(active===row.sender_id){if(document.hasFocus())markRead();renderMsgs()}renderList();
+}
+async function cloudSendMessage(id,m){
+  try{
+    const payload={id:m.id,text:m.text||"",img:m.img,aud:m.aud,dur:m.dur,ts:m.ts,profile:{id:me.id,name:me.name,about:(profs[me.id]||{}).about||"",hue:(profs[me.id]||{}).hue,pid:FC.pid}};
+    const {error}=await cloudDb.from("messages").insert({sender_id:me.id,recipient_id:id,payload});
+    if(error)throw error;
+  }catch(e){note("Message saved on this device but couldn’t be sent. Check the Supabase setup and try again.")}
+}
+async function cloudLoadChat(id){
+  if(!cloudDb)return;
+  const [sent,received]=await Promise.all([
+    cloudDb.from("messages").select("sender_id,recipient_id,payload").eq("sender_id",me.id).eq("recipient_id",id).order("created_at",{ascending:false}).limit(150),
+    cloudDb.from("messages").select("sender_id,recipient_id,payload").eq("sender_id",id).eq("recipient_id",me.id).order("created_at",{ascending:false}).limit(150)
+  ]);
+  if(sent.error||received.error){note("Couldn’t load chat history from Supabase.");return}
+  const merged=new Map(msgs(id).map(m=>[m.id,m]));
+  for(const row of [...(sent.data||[]),...(received.data||[])]){
+    const p=row.payload||{};if(!p.id)continue;
+    const m={id:String(p.id),from:row.sender_id,text:String(p.text||""),ts:+p.ts||Date.now()};
+    if(p.img)m.img=p.img;if(p.aud){m.aud=p.aud;m.dur=p.dur}
+    merged.set(m.id,m);
+  }
+  chats[cid(id)]=[...merged.values()].sort((a,b)=>a.ts-b.ts).slice(-150);saveChat(cid(id));
+  if(active===id){renderMsgs(true);renderList()}
+}
+function cloudWatch(){
+  if(!cloudDb||cloudMessagesSub)return;
+  cloudMessagesSub=cloudDb.channel("flash-chat-messages-"+me.id)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"recipient_id=eq."+me.id},e=>cloudMessage(e.new))
+    .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")note("Supabase message connection interrupted. Check your internet connection.")});
+}
+async function cloudFind(q){
+  try{
+    const {data,error}=await cloudDb.rpc("find_profiles",{search_text:q.trim()});
+    if(error)throw error;
+    FC.found={};
+    for(const p of data||[]){const id=p.user_id;profs[id]={id,name:p.name,num:p.phone,about:p.about||"",hue:p.hue,pid:p.peer_id};FC.found[id]=profs[id]}
+    renderPeople();fcMsg(data&&data.length?"Found ✓ Tap Add to start chatting.":"Couldn’t find that person. Check their name or number and make sure they have signed up.");
+  }catch(e){fcMsg("Couldn’t search Supabase. Check your connection and setup.sql.")}
+}
 const myProf=(o)=>{const pr=o||profs[me.id]||{};return{id:me.id,name:me.name,about:pr.about||"",hue:typeof pr.hue==="number"?pr.hue:undefined,ts:Date.now(),pid:FC.pid,num:FC.num}};
 function startLocal(){
   local=true;
-  let uid=LS.g("fc-uid");if(!uid){uid="u"+rid();LS.s("fc-uid",uid)}
+  let uid=cloudUserId||LS.g("fc-uid");if(!uid){uid="u"+rid()}LS.s("fc-uid",uid);
   me.id=uid;profs=J("fc-profs",{});own=J("fc-own",{ids:[],hidden:[]});
   const b=J("fc-chat:bot",null);if(b&&b.length)chats.bot=b;
-  const bn=E("div","banner","Chats are saved on this device. Tap Add contact and type your friend’s name or mobile number.");
+  const bn=E("div","banner",cloudDb?"Chats sync through Supabase. Tap Add contact and search by name or mobile number.":"Chats are saved on this device. Tap Add contact and type your friend’s name or mobile number.");
   bn.onclick=()=>bn.remove();$("#banner").append(bn);
   let pr=J("fc-prof",null);if(!(pr&&pr.name)&&LS.g("fc-name")){pr={id:uid,name:LS.g("fc-name"),about:"",ts:Date.now(),num:LS.g("fc-num")||""};LS.s("fc-prof",JSON.stringify(pr))}
-  if(pr&&pr.name){me.name=pr.name;profs[uid]=pr;setTimeout(pushSetup,2000);fcStart(pr);$("#me").replaceChildren(avatar({id:uid,name:pr.name},30))}else showMe();
+  if(pr&&pr.name){pr.id=uid;me.name=pr.name;profs[uid]=pr;setTimeout(pushSetup,2000);if(cloudDb)cloudSaveProfile(pr).catch(()=>note("Couldn’t sync your profile to Supabase."));fcStart(pr);$("#me").replaceChildren(avatar({id:uid,name:pr.name},30))}else showMe();
   renderList();
 }
 const saveProfs=()=>{const o={};for(const k in profs)if(k!==me.id)o[k]=profs[k];LS.s("fc-profs",JSON.stringify(o))};
@@ -676,7 +751,8 @@ function deliver(id,m){if(!rtcOpen(id)){if(!m.call)pushTo(id,"msg",m);return}dse
 function flush(id){for(const m of msgs(id))if(m.from===me.id&&!m.d&&!m.call)deliver(id,m)}
 function sendLocal(id,part){
   const m=Object.assign({id:rid(),from:me.id,ts:Date.now()},part);
-  const c=cid(id);(chats[c]=msgs(id)).push(m);saveChat(c);renderMsgs(true);renderList();deliver(id,m);
+  const c=cid(id);(chats[c]=msgs(id)).push(m);saveChat(c);renderMsgs(true);renderList();
+  if(cloudDb)cloudSendMessage(id,m);else deliver(id,m);
 }
 function onPeerMsg(dc,raw){
   let o;try{o=JSON.parse(raw)}catch(e){return}
@@ -714,6 +790,7 @@ const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.t
 
 /* ===== Sign-up, find-by-name/number (PeerJS free public signaling, no account) ===== */
 const FC={pid:"",num:"",ids:[],peers:[],sig:"",finding:false,found:{}};
+let fcReconnectTimer=null;
 const slug=n=>String(n||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,24);
 const fcMsg=t=>{const e=$("#fmsg");if(e)e.textContent=t||""};
 function fcPeer(id){return new Promise((ok,no)=>{
@@ -774,6 +851,7 @@ function fcTarget(q){
   return(MODE2?"flashchat2a-":"flashchat1-")+s;
 }
 function fcFind(){
+  if(cloudDb){const q=$("#aq").value.trim();if(!q){fcMsg("Type your friend’s name or number.");return}cloudFind(q);return}
   const q=$("#aq").value,id=fcTarget(q);
   if(!id){fcMsg(MODE2?"Type your friend’s name or number.":"Type your friend’s name.");return}
   if(!FC.peers.length){
@@ -787,7 +865,7 @@ function fcFind(){
   setTimeout(()=>{if(FC.finding){FC.finding=false;fcMsg("Couldn’t reach them. They need to be signed up and have Flash Chat open.")}},13000);
 }
 function fcStart(pr){
-  fcRegister(pr.name,pr.num||LS.g("fc-num")).then(r=>{if(r!==true)note(r);else{fcMsg("You’re online ✓ Friends can find you by your name or number.");fcReconnect();setInterval(fcReconnect,20000)}});
+  fcRegister(pr.name,pr.num||LS.g("fc-num")).then(r=>{if(r!==true){if(!cloudDb)note(r);return}if(cloudDb)cloudSaveProfile(Object.assign({},pr,{pid:FC.pid})).catch(()=>note("Couldn’t sync your call connection to Supabase."));fcMsg("You’re online ✓ Friends can find you by your name or number.");fcReconnect();if(!fcReconnectTimer)fcReconnectTimer=setInterval(fcReconnect,20000)});
 }
 $("#findBtn").onclick=fcFind;
 $("#aq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fcFind()}});
@@ -971,20 +1049,15 @@ document.querySelectorAll("img[data-logo]").forEach(i=>i.src=LOGO);
   $("#introGo").onclick=go;document.addEventListener("keydown",function k(e){if(e.key==="Enter"&&document.body.contains(it)){go();document.removeEventListener("keydown",k)}})})();
 async function init(){
   renderList();
-  
-  let uid=null;try{uid=user&&await user.id()}catch(e){}
-  if(!db||!uid){whenAuthed(startLocal);return}
-  online=true;me.id=uid;
-  try{room=await claude.use("room");if(room){room.onPeers(c=>{peerList=c.peers;renderList();updateSub()});room.presence({uid:san(uid)}).catch(()=>{})}}catch(e){room=null}
-  try{const v=await user.me();me.name=v.name||"You"}catch(e){}
-  renderList();
-  let prof=null;try{const s=await db.doc("profiles/"+san(uid)).get();if(s.exists)prof=s.data()}catch(e){}
-  if(prof&&prof.name){me.name=prof.name}else showMe(true);
-  db.collection("profiles").onSnapshot(s=>{profs={};s.docs.forEach(d=>{profs[d.id]=d.data()});
-    // profile ids are sanitized; map back via contact ids that match
-    const mp=profs[san(me.id)];if(mp&&mp.name)$("#me").replaceChildren(avatar({id:san(me.id),name:mp.name},30));renderList();if($("#ovAdd").classList.contains("show"))renderPeople();if(active){$("#chname").textContent=nameOf(active);updateSub()}},()=>{});
-  db.collection("data/users/"+san(uid)).doc("contacts").onSnapshot(s=>{const d=s.exists?s.data():null;own={ids:(d&&d.ids)||[],hidden:(d&&d.hidden)||[]};sync();renderList()},()=>{});
-  db.collection("links/"+san(uid)+"/with").onSnapshot(s=>{linked=s.docs.map(d=>d.id);sync();renderList()},()=>{});
+  try{
+    if(await cloudStart()){
+      const {data,error}=await cloudDb.from("profiles").select("name,phone,about,hue,peer_id").eq("user_id",cloudUserId).maybeSingle();
+      if(error)throw error;
+      if(data){const pr={id:cloudUserId,name:data.name,num:data.phone,about:data.about||"",hue:data.hue,pid:data.peer_id};LS.s("fc-prof",JSON.stringify(pr));me.name=pr.name}
+      startLocal();cloudWatch();return;
+    }
+  }catch(e){cloudDb=null;cloudUserId=null;online=false;note("Supabase isn’t configured or reachable. Using local storage and PeerJS for now.")}
+  startLocal();
 }
 init();
 </script>
