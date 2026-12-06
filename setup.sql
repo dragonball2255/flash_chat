@@ -88,26 +88,36 @@ alter table public.messages add column if not exists payload jsonb;
 alter table public.messages add column if not exists created_at timestamptz default now();
 alter table public.messages alter column created_at set default now();
 
+-- Legacy schemas may require body; this app stores new messages in payload.
 do $$
 begin
-  if not exists (
-    select 1 from pg_constraint
-    where conrelid = 'public.messages'::regclass
-      and conname = 'messages_sender_id_fkey'
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'messages'
+      and column_name = 'body'
+      and is_nullable = 'NO'
   ) then
-    alter table public.messages
-      add constraint messages_sender_id_fkey
-      foreign key (sender_id) references auth.users(id) on delete cascade not valid;
+    execute 'alter table public.messages alter column body drop not null';
   end if;
-  if not exists (
-    select 1 from pg_constraint
-    where conrelid = 'public.messages'::regclass
-      and conname = 'messages_recipient_id_fkey'
-  ) then
-    alter table public.messages
-      add constraint messages_recipient_id_fkey
-      foreign key (recipient_id) references auth.users(id) on delete cascade not valid;
-  end if;
+end
+$$;
+
+do $$
+begin
+  -- Earlier versions linked message participants to profiles. Replace those
+  -- constraints explicitly: checking only the constraint name would preserve
+  -- the old target and continue rejecting messages when a profile is absent.
+  alter table public.messages drop constraint if exists messages_sender_id_fkey;
+  alter table public.messages
+    add constraint messages_sender_id_fkey
+    foreign key (sender_id) references auth.users(id) on delete cascade not valid;
+
+  alter table public.messages drop constraint if exists messages_recipient_id_fkey;
+  alter table public.messages
+    add constraint messages_recipient_id_fkey
+    foreign key (recipient_id) references auth.users(id) on delete cascade not valid;
+
   if not exists (
     select 1 from pg_constraint
     where conrelid = 'public.messages'::regclass
