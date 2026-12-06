@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Flash Chat</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="flash_chat_icon_1.jpeg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e0f14">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
 :root{--bg:#f4f2f2;--panel:#fff;--panel2:#ecebeb;--text:#1b1a1d;--mute:#6f6c72;--line:#e3e0e1;--a:#c1232f;--b:#6b6b72;--in:#fff;--out:linear-gradient(135deg,#c1232f,#a81d27);--sh:0 8px 30px rgba(90,40,45,.14);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -282,7 +287,7 @@ select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid 
 <img class="il" data-logo alt="" style="width:84px;height:84px">
 <div class="col" id="a1" style="width:100%"><h1 style="font-size:32px">Sign up</h1><p class="it">Choose your country and enter your mobile number, so friends can find you by number.</p><div class="pn"><select id="cc"></select><input id="numA" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Mobile number"></div><button class="fab" id="numGo" style="margin:6px 0 0">Continue</button><p class="it am" id="am1"></p></div>
 <div class="col" id="a2" hidden style="width:100%"><h1 style="font-size:32px">Your name</h1><p class="it">Friends can find you by this name or by your number.</p><input id="nameA" maxlength="24" placeholder="Your name" autocomplete="name"><button class="fab" id="nameGo" style="margin:6px 0 0">Continue</button><p class="it am" id="am2"></p></div>
-<div class="col" id="a3" hidden style="width:100%"><h1 style="font-size:32px">Allow calls</h1><p class="it">Allow your microphone and camera now so voice and video calls just work.</p><button class="fab" id="allowBtn" style="margin:6px 0 0">Allow microphone and camera</button><button class="gh" id="skipPerm">Not now</button></div>
+<div class="col" id="a3" hidden style="width:100%"><h1 style="font-size:32px">Allow calls</h1><p class="it">Allow your microphone and camera now so voice and video calls just work.</p><button class="fab" id="allowBtn" style="margin:6px 0 0">Allow microphone and camera</button><p class="it am" id="am3"></p><button class="gh" id="skipPerm">Not now</button></div>
 </div></div>
 <div class="app" id="app">
   <aside class="side">
@@ -308,7 +313,7 @@ select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid 
     </div>
   </section>
   <div class="ov" id="ovAdd"><div class="card"><h3>Add contact</h3><p>Type your friend’s name or mobile number (with country code). They must have signed up and have Flash Chat open.</p><input id="aq" placeholder="Friend’s name or mobile number" autocomplete="off" autocapitalize="none"><button class="fab" id="findBtn" style="margin:0">Find friend</button><p id="fmsg" style="min-height:1.2em"></p><div class="pl" id="pl"></div><button class="gh" id="closeAdd">Close</button></div></div>
-<div class="ov" id="ovMe"><div class="card"><h3>Your profile</h3><p>Your name, status and color are what contacts see.</p><div id="mePrev" style="align-self:center"></div><input id="nameIn" maxlength="24" placeholder="Your name" autocomplete="off"><input id="numIn" type="tel" inputmode="tel" placeholder="Mobile number (with country code)" autocomplete="off"><input id="aboutIn" maxlength="60" placeholder="Status (e.g. Busy ⚡)"><div class="sw" id="sw"></div><button class="gh" id="notifBtn"></button><button class="gh" id="muteBtn"></button><button class="fab" id="saveMe" style="margin:0">Save</button><button class="gh" id="closeMe">Cancel</button></div></div>
+<div class="ov" id="ovMe"><div class="card"><h3>Your profile</h3><p>Your name, status and color are what contacts see.</p><div id="mePrev" style="align-self:center"></div><input id="nameIn" maxlength="24" placeholder="Your name" autocomplete="off"><input id="numIn" type="tel" inputmode="tel" placeholder="Mobile number (with country code)" autocomplete="off"><input id="aboutIn" maxlength="60" placeholder="Status (e.g. Busy ⚡)"><div class="sw" id="sw"></div><button class="gh" id="notifBtn"></button><button class="gh" id="muteBtn"></button><button class="fab" id="saveMe" style="margin:0">Save</button><button class="gh" id="logout" style="color:#e5484d">Log out and start fresh</button><button class="gh" id="closeMe">Cancel</button></div></div>
   <div class="call" id="call"><div class="cbg" id="cbg"></div><div id="aiav"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span></div><div class="cmid"><div class="cav"><i></i><i></i><i></i><div id="cavi" style="position:relative"></div></div><h2 id="cname"></h2><div id="cst"></div><div id="aist"></div></div><div id="aibar"><input id="aiin" placeholder="Or type to Flash AI…" autocomplete="off"><button id="aisend">➤</button></div><div class="cbtns"><button class="cb" id="cmute" title="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="cb" id="ccam" title="Camera"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="cb end" id="cend" title="End call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button><button class="cb ok" id="cacc" title="Answer"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button></div><video id="lvid" autoplay muted playsinline hidden></video><video id="ra" autoplay playsinline></video></div>
   <div class="toasts" id="toasts"></div>
 </div>
@@ -319,6 +324,8 @@ const $=s=>document.querySelector(s);
 const pvt=m=>m.aud?"🎤 Voice message":m.img?"📷 Photo":m.text;
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* one-time clean start for this version: clears data saved by older test versions */
+try{if(localStorage.getItem("fc-v")!=="3"){Object.keys(localStorage).filter(k=>/^fc-/.test(k)).forEach(k=>localStorage.removeItem(k));localStorage.setItem("fc-v","3")}}catch(e){}
 const san=s=>String(s).replace(/[^A-Za-z0-9_.~:@+-]/g,"_");
 const pairId=(a,b)=>[san(a),san(b)].sort().join("__");
 const ini=n=>(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
@@ -335,13 +342,87 @@ let room=null,peerList=[],tt;const seen={},T0=Date.now();let actx;
 function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.value=.07;o.start();o.stop(actx.currentTime+.14)}catch(e){}}
 function updateTitle(){let n=0;try{n=contacts().reduce((a,i)=>a+unread(i),0)}catch(e){}if(!flashT||!n)document.title=(n?"("+n+") ":"")+"Flash Chat";flashTitle(n)}
 function toast(id,m){const box=$("#toasts"),t=E("button","toast"),mid=E("div","mid");mid.append(E("div","nm",nameOf(id)),E("div","pv",pvt(m)));t.append(avatar({id,name:nameOf(id)},38),mid);t.onclick=()=>{t.remove();openChat(id)};box.append(t);setTimeout(()=>t.remove(),5000)}
+/* ===== Background alerts: service-worker notifications, ringing call alert, keep-alive ===== */
+let swReg=null;
+try{if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(()=>{});navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.open){try{window.focus()}catch(x){}try{if(!call)openChat(d.open)}catch(x){}}})}}catch(e){}
+async function sysNote(title,opts){
+  opts=opts||{};
+  try{if(!(window.Notification&&Notification.permission==="granted"))return null;
+    let r=swReg;if(!r&&navigator.serviceWorker){try{r=await Promise.race([navigator.serviceWorker.ready,new Promise(z=>setTimeout(z,800))])}catch(e){}}
+    if(r&&r.showNotification){await r.showNotification(title,opts);return"sw"}
+    const n=new Notification(title,opts);n.onclick=()=>{window.focus();if(opts.data&&opts.data.open)try{openChat(opts.data.open)}catch(e){}n.close()};return"page"
+  }catch(e){return null}
+}
+async function closeNote(tag){try{const r=swReg||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration());if(r){(await r.getNotifications({tag})).forEach(n=>n.close())}}catch(e){}}
+/* ringtone that keeps playing when the tab is in the background (a real audio element, not just oscillators) */
+let bgRingEl=null,bgRingUrl=null;
+function ringWav(){const sr=8000,len=sr*3,b=new ArrayBuffer(44+len*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+len*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,len*2,true);
+  for(let i=0;i<len;i++){const t=i/sr;let a=0;[[0,.4],[.5,.9]].forEach(([s,e])=>{if(t>=s&&t<e){const f=s?740:620,env=Math.exp(-(t-s)*5);a+=Math.sin(2*Math.PI*f*t)*env*.5}});v.setInt16(44+i*2,a*32767,true)}
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function bgRing(on){try{if(!on){if(bgRingEl){bgRingEl.pause();bgRingEl.currentTime=0}return}
+  if(!bgRingEl){bgRingUrl=ringWav();bgRingEl=new Audio(bgRingUrl);bgRingEl.loop=true}
+  bgRingEl.play().catch(()=>{})}catch(e){}}
+/* keep the connection alive while the page is in the background (only after alerts are turned on) */
+let keepEl=null;
+function keepAlive(){try{if(keepEl||!(window.Notification&&Notification.permission==="granted"))return;
+  const sr=8000,len=sr,b=new ArrayBuffer(44+len*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+len*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,len*2,true);
+  keepEl=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));keepEl.loop=true;keepEl.volume=.01;
+  keepEl.play().catch(()=>{keepEl=null});
+  if(navigator.mediaSession){try{navigator.mediaSession.metadata=new MediaMetadata({title:"Flash Chat",artist:"Listening for messages and calls"})}catch(e){}}
+}catch(e){}}
+document.addEventListener("pointerdown",function k(){keepAlive();if(keepEl)document.removeEventListener("pointerdown",k)},{passive:true});
+/* ===== Wake-up pushes (needs the free push helper: see worker.js) ===== */
+const PUSH_URL="https://YOUR-WORKER.workers.dev",VAPID_PUB="BEj_bsewNMs24WfYEgXpsI0O33xpH_FPqQSnUSbg9D9kphQld2MmjqCZ3v6jolIKtiD_4T14MD3Iqkx8KW3wwDM";
+const PUSH_ON=()=>!!PUSH_URL&&!/YOUR-WORKER/.test(PUSH_URL);
+const u8=b=>{const p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushSetup(){try{
+  if(!PUSH_ON()||!local||!("serviceWorker" in navigator)||!window.PushManager||!(window.Notification&&Notification.permission==="granted"))return;
+  const reg=await navigator.serviceWorker.ready;
+  try{await (await caches.open("fc-cfg")).put("/cfg",new Response(JSON.stringify({url:PUSH_URL})))}catch(e){}
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});
+  await fetch(PUSH_URL+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:me.id,sub:sub.toJSON()})});
+  inboxPull();
+}catch(e){}}
+const pushLast={};
+function pushTo(id,kind,m){try{
+  if(!PUSH_ON()||!local||!id||id==="bot")return;
+  if(kind==="call"){const n=Date.now();if(pushLast[id]&&n-pushLast[id]<5000)return;pushLast[id]=n}
+  const body={to:id,from:me.name||"Someone",fid:me.id,kind};
+  if(kind==="msg"&&m){body.m={id:m.id,text:m.text||"",img:m.img,aud:m.aud,dur:m.dur,ts:m.ts};body.fp=myProf()}
+  fetch(PUSH_URL+"/notify",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(r=>r.json()).then(j=>{if(m&&j&&j.ok){m._mb=1;try{saveChat(cid(id))}catch(e){}}}).catch(()=>{});
+}catch(e){}}
+/* collect messages that were left for me while Flash Chat was closed */
+let inboxBusy=0;
+async function inboxPull(){if(inboxBusy)return;inboxBusy=1;try{
+  if(!PUSH_ON()||!local||!("serviceWorker" in navigator)||!window.PushManager)return;
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;
+  const r=await fetch(PUSH_URL+"/inbox",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})});
+  const j=await r.json();
+  for(const it of (j.items||[])){
+    if(!it.m||!it.fid||it.fid===me.id)continue;
+    const fp=it.fp;
+    if(fp&&fp.id===it.fid){profs[it.fid]=Object.assign({},profs[it.fid]||{},fp);saveProfs();own.hidden=own.hidden.filter(x=>x!==it.fid);if(!own.ids.includes(it.fid)){own.ids.push(it.fid);saveOwn()}}
+    onPeerMsg({_pid:it.fid,readyState:"closed",send(){}},JSON.stringify({t:"m",id:it.m.id,text:it.m.text,img:it.m.img,aud:it.m.aud,dur:it.m.dur,ts:it.m.ts}));
+  }
+  if((j.items||[]).length){renderList();try{fcReconnect()}catch(e){}}
+}catch(e){}finally{inboxBusy=0}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(inboxPull,400)});
+window.addEventListener("focus",()=>setTimeout(inboxPull,400));
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.inbox)inboxPull()})}catch(e){}
+/* messages the friend hasn't received yet get left in their mailbox (retry every 20 s until accepted) */
+function mailboxRetry(){try{if(!PUSH_ON()||!local)return;for(const id of contacts()){if(rtcOpen(id))continue;for(const m of msgs(id))if(m.from===me.id&&!m.d&&!m._mb&&!m.call)pushTo(id,"msg",m)}}catch(e){}}
+setInterval(mailboxRetry,20000);
 function notify(id,m){
   if(LS.g("fc-mute")==="1")return;
   const focused=document.hasFocus();
   if(focused&&active===id)return;
   beep();
   if(!document.hidden)toast(id,m);try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}
-  if(!focused){try{if(window.Notification&&Notification.permission==="granted"){const n=new Notification(nameOf(id)+" · Flash Chat",{body:pvt(m),tag:cid(id)});n.onclick=()=>{window.focus();openChat(id);n.close()}}}catch(e){}}
+  if(!focused){sysNote(nameOf(id)+" · Flash Chat",{body:pvt(m),tag:cid(id),renotify:true,vibrate:[200,100,200],data:{open:id}})}
 }
 addEventListener("focus",()=>{markRead();renderList()});
 const rtc={},typingFrom={};
@@ -350,7 +431,7 @@ const isOn=id=>id==="bot"||(local?rtcOpen(id):peerList.some(p=>!p.isMe&&p.presen
 const isTyping=id=>id!=="bot"&&(local?!!typingFrom[id]:false)||id!=="bot"&&!local&&peerList.some(p=>!p.isMe&&p.presence.uid===id&&p.presence.typing===san(me.id));
 function typBubble(){const box=$("#msgs"),o=$("#typb");if(o)o.remove();if(!active||active==="bot"||!isTyping(active))return;const near=box.scrollHeight-box.scrollTop-box.clientHeight<170;const t=E("div","msg in typing");t.id="typb";t.append(E("i"),E("i"),E("i"));box.append(t);if(near)box.scrollTop=box.scrollHeight}
 function decorate(){const w=$("#chav");if(w)w.classList.toggle("online",!!active&&isOn(active));const c=$("#chsub");if(c)c.classList.toggle("live",!!active&&(isOn(active)||isTyping(active)));typBubble()}
-const updateSub=()=>{decorate();if(active)$("#chsub").textContent=active==="bot"?"Always online":isTyping(active)?"typing…":(isOn(active)?"online":"offline")+(profs[active]&&profs[active].about?" · "+profs[active].about:"")};
+const updateSub=()=>{decorate();if(active)$("#chsub").textContent=active==="bot"?"Always online":isTyping(active)?"typing…":(isOn(active)?"online":(local&&PUSH_ON()?"away · message or call anytime":"away"))+(profs[active]&&profs[active].about?" · "+profs[active].about:"")};
 
 const root=document.documentElement;
 (function(){const t=LS.g("fc-theme");if(t)root.dataset.theme=t})();
@@ -540,7 +621,7 @@ $("#notifBtn").onclick=async()=>{
   let p=window.Notification?Notification.permission:"unsupported";
   if(p==="default"){try{p=await Notification.requestPermission()}catch(e){}}
   setBtns();
-  if(p==="granted"){try{new Notification("Flash Chat ⚡",{body:"Desktop alerts are on."})}catch(e){}return}
+  if(p==="granted"){keepAlive();pushSetup();sysNote("Flash Chat ⚡",{body:"Alerts are on. You'll get messages and calls even when Flash Chat isn't open on screen."});return}
   if(p==="default")return;
   const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
   note(framed?"This page is inside a preview frame, which can’t show alerts. Open it in its own browser tab, then tap this again.":p==="unsupported"?"This browser can’t show desktop alerts here. Sound, pop-ups and the tab badge still work.":"Click the 🔒 / ⓘ icon left of the address bar → Notifications → Allow, then reload this page.");
@@ -586,12 +667,12 @@ function startLocal(){
   const bn=E("div","banner","Chats are saved on this device. Tap Add contact and type your friend’s name or mobile number.");
   bn.onclick=()=>bn.remove();$("#banner").append(bn);
   let pr=J("fc-prof",null);if(!(pr&&pr.name)&&LS.g("fc-name")){pr={id:uid,name:LS.g("fc-name"),about:"",ts:Date.now(),num:LS.g("fc-num")||""};LS.s("fc-prof",JSON.stringify(pr))}
-  if(pr&&pr.name){me.name=pr.name;profs[uid]=pr;fcStart(pr);$("#me").replaceChildren(avatar({id:uid,name:pr.name},30))}else showMe();
+  if(pr&&pr.name){me.name=pr.name;profs[uid]=pr;setTimeout(pushSetup,2000);fcStart(pr);$("#me").replaceChildren(avatar({id:uid,name:pr.name},30))}else showMe();
   renderList();
 }
 const saveProfs=()=>{const o={};for(const k in profs)if(k!==me.id)o[k]=profs[k];LS.s("fc-profs",JSON.stringify(o))};
 function dsend(dc,o){try{if(dc.readyState==="open")dc.send(JSON.stringify(o))}catch(e){}}
-function deliver(id,m){if(!rtcOpen(id))return;dsend(rtc[id].dc,{t:"m",id:m.id,text:m.text||"",img:m.img,aud:m.aud,dur:m.dur,ts:m.ts})}
+function deliver(id,m){if(!rtcOpen(id)){if(!m.call)pushTo(id,"msg",m);return}dsend(rtc[id].dc,{t:"m",id:m.id,text:m.text||"",img:m.img,aud:m.aud,dur:m.dur,ts:m.ts})}
 function flush(id){for(const m of msgs(id))if(m.from===me.id&&!m.d&&!m.call)deliver(id,m)}
 function sendLocal(id,part){
   const m=Object.assign({id:rid(),from:me.id,ts:Date.now()},part);
@@ -628,7 +709,7 @@ function wire(dc,pc){
   dc.onmessage=e=>onPeerMsg(dc,e.data);
   dc.onclose=()=>{const id=dc._pid;if(call&&call.id===id)endCall("Connection lost");if(id&&rtc[id]&&rtc[id].dc===dc){delete rtc[id];delete typingFrom[id];renderList();updateSub()}};
 }
-const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}]};
 
 
 /* ===== Sign-up, find-by-name/number (PeerJS free public signaling, no account) ===== */
@@ -642,7 +723,7 @@ function fcPeer(id){return new Promise((ok,no)=>{
   p.on("error",e=>{clearTimeout(to);no(e&&e.type||"error")});
 })}
 async function fcPeerRetry(id){
-  for(let i=0;i<3;i++){try{return await fcPeer(id)}catch(e){if(e!=="unavailable-id"||i===2)throw e;await new Promise(r=>setTimeout(r,2500))}}
+  for(let i=0;i<8;i++){try{return await fcPeer(id)}catch(e){if(e!=="unavailable-id"||i===7)throw e;await new Promise(r=>setTimeout(r,4000))}}
 }
 function fcConn(c){
   c.on("open",()=>{const dc=c.dataChannel,pc=c.peerConnection;if(!dc||!pc)return;dc._find=c._find;wire(dc,pc);dsend(dc,{t:"hello",p:myProf()})});
@@ -695,7 +776,10 @@ function fcTarget(q){
 function fcFind(){
   const q=$("#aq").value,id=fcTarget(q);
   if(!id){fcMsg(MODE2?"Type your friend’s name or number.":"Type your friend’s name.");return}
-  if(!FC.peers.length){fcMsg("Sign up first.");return}
+  if(!FC.peers.length){
+    fcMsg("Connecting your account…");
+    fcRegister(me.name||LS.g("fc-name"),(J("fc-prof",null)||{}).num||LS.g("fc-num")).then(r=>{if(r===true&&FC.peers.length){fcReconnect();fcFind()}else fcMsg(r===true?"Couldn’t connect. Check your internet and try again.":r)});
+    return}
   if(FC.ids.includes(id)){fcMsg("That’s you!");return}
   FC.found={};renderPeople();FC.finding=true;fcMsg("Looking for “"+q.trim()+"”…");
   const c=fcConnect(id);if(!c)return;c._find=1;
@@ -703,7 +787,7 @@ function fcFind(){
   setTimeout(()=>{if(FC.finding){FC.finding=false;fcMsg("Couldn’t reach them. They need to be signed up and have Flash Chat open.")}},13000);
 }
 function fcStart(pr){
-  fcRegister(pr.name,pr.num||LS.g("fc-num")).then(r=>{if(r!==true)note(r);else{fcReconnect();setInterval(fcReconnect,20000)}});
+  fcRegister(pr.name,pr.num||LS.g("fc-num")).then(r=>{if(r!==true)note(r);else{fcMsg("You’re online ✓ Friends can find you by your name or number.");fcReconnect();setInterval(fcReconnect,20000)}});
 }
 $("#findBtn").onclick=fcFind;
 $("#aq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fcFind()}});
@@ -720,7 +804,7 @@ const MIC="<svg viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"3\" width=\"6\" height=\
 let call=null,ringT=null;
 const ra=$("#ra"),cEl=$("#call"),MC={audio:{echoCancellation:true,noiseSuppression:true}};
 const AC=()=>{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();return actx};
-function ringTone(on,out){clearInterval(ringT);ringT=null;if(!on)return;const f=()=>{try{const c=AC();[0,.24].forEach(d=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+d;o.connect(g);g.connect(c.destination);o.frequency.value=out?440:d?740:620;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.start(t);o.stop(t+.22)})}catch(e){}};f();ringT=setInterval(f,out?3000:1800)}
+function ringTone(on,out){clearInterval(ringT);ringT=null;bgRing(!!on&&!out&&document.hidden);if(!on){closeNote("fc-call");return}const f=()=>{try{const c=AC();[0,.24].forEach(d=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+d;o.connect(g);g.connect(c.destination);o.frequency.value=out?440:d?740:620;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.start(t);o.stop(t+.22)})}catch(e){}};f();ringT=setInterval(f,out?3000:1800)}
 const callUI=(st,t)=>{cEl.className="call show "+st+(call&&call.video?" vid":"")+(call&&call.ai?" ai":"")+(call&&call.live?" live":"");$("#cst").textContent=t};
 const VC={audio:MC.audio,video:{facingMode:"user",width:{ideal:640},height:{ideal:480}}};
 const setLocal=st=>{const v=$("#lvid");v.srcObject=st;v.hidden=!(st&&st.getVideoTracks().length)};
@@ -758,7 +842,9 @@ async function startCall(id,v){
   if(call)return;
   if(id==="bot"){startAiCall(v);return}
   
-  if(!rtcOpen(id)){note(local?"They’re offline right now. Connect first: Add contact → Connect a friend.":"Voice calls need a direct connection — use Add contact → Connect a friend.");return}
+  if(!rtcOpen(id)){
+    if(local&&PUSH_ON()&&!window._pw){window._pw=1;pushTo(id,"call");try{fcReconnect()}catch(e){}note("Calling "+nameOf(id)+"… they’ll get a ringing alert. Keep this screen open.");let tk=0;const t0=Date.now(),iv=setInterval(()=>{if(++tk%5===0)try{fcReconnect()}catch(e){}if(rtcOpen(id)){clearInterval(iv);window._pw=0;startCall(id,v)}else if(Date.now()-t0>60000){clearInterval(iv);window._pw=0;note("No answer")}},1000);return}
+    note(local?"They’re offline right now. Connect first: Add contact → Connect a friend.":"Voice calls need a direct connection — use Add contact → Connect a friend.");return}
   const gm=await getMedia(v),st=gm.st;if(gm.msg)note(gm.msg);
   if(call||!rtcOpen(id)){st.getTracks().forEach(t=>t.stop());return}
   begin(id,"out",v);call.st=st;setLocal(st);callUI("act ring","Ringing…");ringTone(1,1);meter(st,"--lv");dsend(rtc[id].dc,{t:"ring",v:v?1:0});
@@ -771,7 +857,7 @@ function callMsg(id,o){
   if(T==="ring"){
     if(call){dsend(r.dc,{t:"busy"});return true}
     begin(id,"in",o.v);callUI("in ring",o.v?"Incoming video call":"Incoming voice call");ringTone(1);beep();
-    try{if(!document.hasFocus()&&window.Notification&&Notification.permission==="granted")new Notification(nameOf(id)+" is calling · Flash Chat")}catch(e){}
+    if(!document.hasFocus())sysNote("📞 "+nameOf(id)+" is calling",{body:o.v?"Incoming video call · Flash Chat":"Incoming voice call · Flash Chat",tag:"fc-call",renotify:true,requireInteraction:true,vibrate:[600,300,600,300,600,300,600],data:{open:id}});
     call.to=setTimeout(()=>{if(call&&!call.t0)endCall("Missed call",1)},40000);return true}
   if(!call||call.id!==id)return true;
   if(T==="accept"&&call.role==="out"){ringTone(0);callUI("act","Connecting…");(async()=>{try{const cp=mkCP(r);call.st.getTracks().forEach(t=>cp.addTrack(t,call.st));ensureRecv(cp,call.st,call.video);await cp.setLocalDescription(await cp.createOffer());dsend(r.dc,{t:"sdp",d:{type:"offer",sdp:cp.localDescription.sdp}})}catch(e){endCall("Call failed")}})()}
@@ -796,11 +882,11 @@ $("#cmute").onclick=e=>{if(!call)return;call.muted=!call.muted;if(call.ai){call.
 const CTRY="IN:India:91,US:United States:1,GB:United Kingdom:44,CA:Canada:1,AU:Australia:61,AE:United Arab Emirates:971,SA:Saudi Arabia:966,PK:Pakistan:92,BD:Bangladesh:880,LK:Sri Lanka:94,NP:Nepal:977,BT:Bhutan:975,MV:Maldives:960,AF:Afghanistan:93,ID:Indonesia:62,MY:Malaysia:60,SG:Singapore:65,TH:Thailand:66,PH:Philippines:63,VN:Vietnam:84,CN:China:86,JP:Japan:81,KR:South Korea:82,HK:Hong Kong:852,TW:Taiwan:886,DE:Germany:49,FR:France:33,IT:Italy:39,ES:Spain:34,PT:Portugal:351,NL:Netherlands:31,BE:Belgium:32,CH:Switzerland:41,AT:Austria:43,SE:Sweden:46,NO:Norway:47,DK:Denmark:45,FI:Finland:358,IE:Ireland:353,PL:Poland:48,RU:Russia:7,UA:Ukraine:380,TR:Turkey:90,GR:Greece:30,IL:Israel:972,QA:Qatar:974,KW:Kuwait:965,OM:Oman:968,BH:Bahrain:973,IR:Iran:98,IQ:Iraq:964,EG:Egypt:20,NG:Nigeria:234,GH:Ghana:233,KE:Kenya:254,ZA:South Africa:27,ET:Ethiopia:251,TZ:Tanzania:255,UG:Uganda:256,MA:Morocco:212,DZ:Algeria:213,BR:Brazil:55,MX:Mexico:52,AR:Argentina:54,CO:Colombia:57,CL:Chile:56,PE:Peru:51,NZ:New Zealand:64".split(",").map(x=>x.split(":")).sort((a,b)=>a[1].localeCompare(b[1]));
 (()=>{const sel=$("#cc"),rg=((navigator.language||"").split("-")[1]||"").toUpperCase();let def="IN";
   for(const[iso,nm,dc]of CTRY){const o=E("option","",String.fromCodePoint(...[...iso].map(ch=>127397+ch.charCodeAt(0)))+" "+nm+" +"+dc);o.value=dc;o.dataset.iso=iso;if(iso===def)o.selected=true;sel.append(o)}})();
-let authDone=!!LS.g("fc-num"),authCbs=[];
+let authDone=LS.g("fc-done")==="1",authCbs=[];
 const whenAuthed=f=>authDone?f():authCbs.push(f);
 const aStep=n=>["a1","a2","a3"].forEach((x,i)=>$("#"+x).hidden=i+1!==n);
 function authShow(){if(authDone)return;$("#auth").style.display="flex";aStep(1);setTimeout(()=>$("#numA").focus(),300)}
-function authFinish(){authDone=true;const a=$("#auth");a.classList.add("out");setTimeout(()=>a.remove(),500);authCbs.splice(0).forEach(f=>f())}
+function authFinish(){authDone=true;LS.s("fc-done","1");const a=$("#auth");a.classList.add("out");setTimeout(()=>a.remove(),500);authCbs.splice(0).forEach(f=>f())}
 function numGo(){
   const cc=$("#cc").value,nat=$("#numA").value.replace(/\D/g,"").replace(/^0+/,"");
   if(nat.length<5||(cc+nat).length>15){$("#am1").textContent="Enter a valid mobile number for the selected country (without the country code).";return}
@@ -808,13 +894,21 @@ function numGo(){
 function nameGo(){
   const n=$("#nameA").value.trim().slice(0,24);
   if(slug(n).length<3){$("#am2").textContent="Use at least 3 letters or numbers in your name.";return}
-  LS.s("fc-name",n);if(navigator.mediaDevices&&!LS.g("fc-perm"))aStep(3);else authFinish()}
+  LS.s("fc-name",n);try{localStorage.removeItem("fc-prof")}catch(e){}aStep(3);permInit()}
 $("#numGo").onclick=numGo;$("#numA").addEventListener("keydown",e=>{if(e.key==="Enter")numGo()});
 $("#nameGo").onclick=nameGo;$("#nameA").addEventListener("keydown",e=>{if(e.key==="Enter")nameGo()});
+function permInit(){if(!navigator.mediaDevices){$("#am3").textContent="This page isn’t on a secure https link, so the browser can’t ask for the microphone and camera. Open the https link of this app to use calls.";$("#allowBtn").textContent="Continue";$("#skipPerm").style.display="none"}}
 $("#allowBtn").onclick=async()=>{
-  for(const c of[{audio:true,video:true},{audio:true}]){try{const s=await navigator.mediaDevices.getUserMedia(c);s.getTracks().forEach(t=>t.stop());break}catch(e){}}
-  LS.s("fc-perm","1");authFinish()};
-$("#skipPerm").onclick=authFinish;
+  const b=$("#allowBtn");
+  if(!navigator.mediaDevices||b.dataset.done){LS.s("fc-perm","1");authFinish();return}
+  let ok=0;for(const c of[{audio:true,video:true},{audio:true}]){try{const s=await navigator.mediaDevices.getUserMedia(c);s.getTracks().forEach(t=>t.stop());ok=1;break}catch(e){}}
+  if(ok){LS.s("fc-perm","1");authFinish();return}
+  $("#am3").textContent="Blocked. Tap the lock icon next to the address bar, choose Permissions, allow Microphone and Camera, then reload. You can continue for now.";
+  b.textContent="Continue";b.dataset.done=1};
+$("#skipPerm").onclick=()=>{LS.s("fc-perm","1");authFinish()};
+
+addEventListener("pagehide",()=>FC.peers.forEach(p=>{try{p.destroy()}catch(e){}}));
+$("#logout").onclick=()=>{if(!confirm("Log out and clear all chats and contacts on this device?"))return;FC.peers.forEach(p=>{try{p.destroy()}catch(e){}});try{Object.keys(localStorage).filter(k=>/^fc-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 
 /* ===== Flash AI: brain + voice call (speech-to-text in, text-to-speech out) ===== */
 const AIJ=["Why did the message cross the network? To get to the other inbox!","I told my phone a joke, but the screen didn’t crack up.","Why was the computer cold? It left its Windows open."];
